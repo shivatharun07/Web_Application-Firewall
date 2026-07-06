@@ -53,7 +53,7 @@ logger = logging.getLogger(__name__)
 waf_engine = get_waf_engine()
 
 # Backend server configuration
-BACKEND_URL = 'http://192.168.100.20:5000'
+BACKEND_URL = 'http://127.0.0.1:5000'
 
 # HTTP methods to support
 ALLOWED_METHODS = ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'HEAD', 'OPTIONS']
