@@ -10,7 +10,19 @@ Features:
 - Logs all requests and blocked attacks
 """
 
+import sys
+from pathlib import Path
+
+# Add parent directory to path for imports
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
 from flask import Flask, request, Response
+from flask_cors import CORS
+import requests
+import logging
+import json
+from datetime import datetime
+
 from waf.database import (
     log_attack,
     get_attack_stats,
@@ -23,18 +35,6 @@ from waf.database import (
     get_xxe_stats,
     get_honeypot_stats
 )
-from flask import Flask, request, Response
-from flask_cors import CORS
-import requests
-import logging
-import json
-from datetime import datetime
-from pathlib import Path
-import sys
-
-# Add parent directory to path for imports
-sys.path.insert(0, str(Path(__file__).parent.parent))
-
 from waf.logger import WAFLogger
 from waf.engine import get_waf_engine
 
