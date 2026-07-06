@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>WAF Security Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+    <h1>🛡️ Reverse Proxy WAF Dashboard</h1>
+
+    <!-- ── Stat Cards ──────────────────────────────────────────────────────── -->
+    <div class="cards">
+
+        <div class="card">
+            <h3>Total Attacks</h3>
+            <p id="totalAttacks">0</p>
+        </div>
+
+        <div class="card">
+            <h3>SQL Injection</h3>
+            <p id="sqlCount">0</p>
+        </div>
+
+        <div class="card">
+            <h3>WAF Status</h3>
+            <p id="wafStatus">Loading...</p>
+        </div>
+
+        <div class="card">
+            <h3>Redis</h3>
+            <p id="redisStatus">Loading...</p>
+        </div>
+
+        <div class="card">
+            <h3>Whitelisted IPs</h3>
+            <p id="whitelistCount">0</p>
+        </div>
+
+        <div class="card">
+            <h3>Blocked Countries</h3>
+            <p id="blockedCountriesCount">0</p>
+        </div>
+
+        <div class="card">
+            <h3>Custom Rules</h3>
+            <p id="customRulesCount">0</p>
+        </div>
+
+        <div class="card">
+            <h3>Blocked Uploads</h3>
+            <p id="blockedUploadsCount">0</p>
+        </div>
+
+        <div class="card">
+            <h3>Blocked Bots</h3>
+            <p id="blockedBotsCount">0</p>
+        </div>
+
+        <div class="card">
+            <h3>Blocked SSRF</h3>
+            <p id="blockedSsrfCount">0</p>
+        </div>
+
+        <div class="card">
+            <h3>Blocked JWT</h3>
+            <p id="blockedJwtCount">0</p>
+        </div>
+
+        <div class="card">
+            <h3>Blocked API Keys</h3>
+            <p id="blockedApiKeyCount">0</p>
+        </div>
+
+        <div class="card">
+            <h3>Blocked XXE</h3>
+            <p id="blockedXxeCount">0</p>
+        </div>
+
+    </div>
+
+    <!-- ── Charts Row ──────────────────────────────────────────────────────── -->
+    <div class="charts-container">
+
+        <div class="card">
+            <h3>Blocked IPs</h3>
+            <p id="blockedIps">0</p>
+        </div>
+
+        <div class="chart-card">
+            <h3>Attack Distribution</h3>
+            <canvas id="attackPieChart"></canvas>
+        </div>
+
+        <div class="chart-card">
+            <h3>Attack Counts</h3>
+            <canvas id="attackBarChart"></canvas>
+        </div>
+
+        <div class="chart-card">
+            <h3>Top Attack Countries</h3>
+            <canvas id="geoBarChart"></canvas>
+        </div>
+
+        <div class="chart-card">
+            <h3>Bot Detection Stats</h3>
+            <canvas id="botBarChart"></canvas>
+        </div>
+
+        <div class="chart-card">
+            <h3>SSRF Detection Stats</h3>
+            <canvas id="ssrfBarChart"></canvas>
+        </div>
+
+        <div class="chart-card">
+            <h3>JWT Security Stats</h3>
+            <canvas id="jwtBarChart"></canvas>
+        </div>
+
+        <div class="chart-card">
+            <h3>API Key Detection Stats</h3>
+            <canvas id="apikeyBarChart"></canvas>
+        </div>
+
+        <div class="chart-card">
+            <h3>XXE Detection Stats</h3>
+            <canvas id="xxeBarChart"></canvas>
+        </div>
+
+    </div>
+
+    <!-- ── Recent Attacks ─────────────────────────────────────────────────── -->
+    <h2>&#x1F4C4; Recent XXE Attacks</h2>
+
+    <table id="xxeAttackTable">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>IP</th>
+                <th>Method</th>
+                <th>Path</th>
+                <th>Detection Reason</th>
+                <th>Timestamp</th>
+            </tr>
+        </thead>
+        <tbody id="xxeAttackTableBody"></tbody>
+    </table>
+
+    <h2>&#x1F5DD; Recent API Key Leaks</h2>
+
+    <table id="apikeyAttackTable">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>IP</th>
+                <th>Method</th>
+                <th>Path</th>
+                <th>Detection Reason</th>
+                <th>Timestamp</th>
+            </tr>
+        </thead>
+        <tbody id="apikeyAttackTableBody"></tbody>
+    </table>
+
+    <h2>&#x1F511; Recent JWT Attacks</h2>
+
+    <table id="jwtAttackTable">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>IP</th>
+                <th>Method</th>
+                <th>Path</th>
+                <th>Detection Reason</th>
+                <th>Timestamp</th>
+            </tr>
+        </thead>
+        <tbody id="jwtAttackTableBody"></tbody>
+    </table>
+
+    <h2>&#x1F6E1; Recent SSRF Attacks</h2>
+
+    <table id="ssrfAttackTable">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>IP</th>
+                <th>Method</th>
+                <th>Path</th>
+                <th>Detection Reason</th>
+                <th>Timestamp</th>
+            </tr>
+        </thead>
+        <tbody id="ssrfAttackTableBody"></tbody>
+    </table>
+
+    <h2>&#x1F916; Recent Bot Attacks</h2>
+
+    <table id="botAttackTable">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>IP</th>
+                <th>Method</th>
+                <th>Path</th>
+                <th>Detection Reason</th>
+                <th>Timestamp</th>
+            </tr>
+        </thead>
+        <tbody id="botAttackTableBody"></tbody>
+    </table>
+
+    <h2>Recent Attacks</h2>
+
+    <table id="attackTable">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Attack Type</th>
+                <th>IP</th>
+                <th>Method</th>
+                <th>Detector</th>
+                <th>Severity</th>
+                <th>Timestamp</th>
+            </tr>
+        </thead>
+        <tbody></tbody>
+    </table>
+
+    <div class="export-section">
+        <button onclick="exportCSV()">Export Security Report</button>
+    </div>
+
+    <!-- ── Toast ──────────────────────────────────────────────────────────── -->
+    <div id="wafMessage" class="waf-message hidden"></div>
+
+    <!-- ── Whitelist Management ───────────────────────────────────────────── -->
+    <h2>🔒 Whitelist Management</h2>
+
+    <div class="whitelist-form">
+        <input
+            type="text"
+            id="whitelistInput"
+            placeholder="Enter IP address (e.g. 192.168.1.1)"
+        />
+        <button onclick="addToWhitelist()">Add to Whitelist</button>
+    </div>
+
+    <table id="whitelistTable">
+        <thead>
+            <tr>
+                <th>IP Address</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody id="whitelistTableBody"></tbody>
+    </table>
+
+    <!-- ── Blocked IP Management ──────────────────────────────────────────── -->
+    <h2>🚫 Blocked IP Management</h2>
+
+    <table id="blockedIPTable">
+        <thead>
+            <tr>
+                <th>IP Address</th>
+                <th>Status</th>
+                <th>Remaining TTL</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody id="blockedIPTableBody"></tbody>
+    </table>
+
+    <!-- ── Country Management ─────────────────────────────────────────────── -->
+    <h2>🌍 Country Management</h2>
+
+    <div class="country-form">
+        <input
+            type="text"
+            id="countryInput"
+            placeholder="Enter ISO country code (e.g. CN, RU, KP)"
+            maxlength="2"
+        />
+        <button onclick="blockCountry()">Block Country</button>
+    </div>
+
+    <table id="countryTable">
+        <thead>
+            <tr>
+                <th>Country Code</th>
+                <th>Country Name</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody id="countryTableBody"></tbody>
+    </table>
+
+    <!-- ── Custom Rule Engine ─────────────────────────────────────────────── -->
+    <h2>⚙️ Custom Rule Engine</h2>
+
+    <div class="rule-form">
+        <input
+            type="text"
+            id="ruleNameInput"
+            placeholder="Rule name (e.g. Block Admin Path)"
+        />
+        <input
+            type="text"
+            id="rulePatternInput"
+            placeholder="Regex pattern (e.g. /admin|/config)"
+        />
+        <select id="ruleActionSelect">
+            <option value="block">Block</option>
+            <option value="log">Log Only</option>
+        </select>
+        <button onclick="addRule()">Add Rule</button>
+    </div>
+
+    <table id="rulesTable">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Pattern</th>
+                <th>Action</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody id="rulesTableBody"></tbody>
+    </table>
+
+    <!-- ── File Upload Scanner ────────────────────────────────────────────── -->
+    <h2>📤 File Upload Scanner</h2>
+
+    <div class="upload-stats-grid" id="uploadStatsGrid">
+        <div class="upload-stat-card">
+            <span class="upload-stat-label">Total Blocked Uploads</span>
+            <span class="upload-stat-value" id="uploadTotalBlocked">0</span>
+        </div>
+        <div class="upload-stat-card">
+            <span class="upload-stat-label">Dangerous Extensions Blocked</span>
+            <span class="upload-stat-value" id="uploadExtCount">—</span>
+        </div>
+        <div class="upload-stat-card">
+            <span class="upload-stat-label">Signature Matches</span>
+            <span class="upload-stat-value" id="uploadSigCount">—</span>
+        </div>
+        <div class="upload-stat-card">
+            <span class="upload-stat-label">Keyword Matches</span>
+            <span class="upload-stat-value" id="uploadKwCount">—</span>
+        </div>
+    </div>
+
+    <h3 style="margin-top:24px">Recent Upload Attacks</h3>
+    <table id="uploadAttackTable">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>IP</th>
+                <th>Method</th>
+                <th>Path</th>
+                <th>Detection Reason</th>
+                <th>Timestamp</th>
+            </tr>
+        </thead>
+        <tbody id="uploadAttackTableBody"></tbody>
+    </table>
+
+    <h3 style="margin-top:24px">Top Detection Patterns</h3>
+    <table id="uploadBreakdownTable">
+        <thead>
+            <tr>
+                <th>Detection Reason</th>
+                <th>Count</th>
+            </tr>
+        </thead>
+        <tbody id="uploadBreakdownTableBody"></tbody>
+    </table>
+
+    <script src="app.js"></script></script>
+
+</body>
+</html>

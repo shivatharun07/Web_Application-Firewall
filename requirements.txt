@@ -1,0 +1,7 @@
+Flask==3.0.0
+requests==2.31.0
+redis==5.0.0
+mysql-connector-python==8.2.0
+python-dotenv==1.0.0
+colorlog==6.8.0
+PyYAML==6.0.1
